@@ -11,6 +11,7 @@ Out of scope: more than two agents, background peers, relay between machines, mo
 ## Acceptance checks
 
 - One command installs or updates DUO.
+- `/duo` or `$duo` with no task or action shows usage examples in the user's language and runs no hcom command.
 - `/duo test` connects and reports both sessions without the user opening a terminal or running hcom.
 - With Codex CLI in a single identifiable Windows Terminal tab, `$duo claude test` opens Claude in that tab. An ambiguous tab blocks launch.
 - From Codex outside Windows Terminal, `$duo claude test` opens Claude in a dedicated Windows Terminal window.

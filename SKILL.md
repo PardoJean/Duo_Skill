@@ -1,6 +1,9 @@
 ---
 name: duo
-description: Run `/duo <task>` to pair this session with a second coding agent (Claude Code, Codex, Gemini CLI or Antigravity) that DUO opens through hcom, or handle a DUO/1 message from a verified peer in the same project.
+description: Test, plan, quick, standard, deep, status or resume a paired run with a second coding agent (Claude Code, Codex, Gemini CLI or Antigravity) that DUO opens through hcom, with claude, codex or gemini as partner. Invoke DUO with no task to see examples. Also handles a DUO/1 message from a verified peer in the same project.
+argument-hint: "[claude|codex|gemini] [test|plan|quick|standard|deep|status|resume] [task]"
+metadata:
+  short-description: "Test, plan, quick, standard, deep, status, resume - pair agents"
 ---
 
 # DUO/1
@@ -12,6 +15,21 @@ Use the user's language for replies. Send messages only for an explicitly reques
 `/duo [claude|codex|gemini] [plan|planificar] [mode] <task>`, or `$duo` in Codex. `test`, `status` and `resume` replace the action, mode and task. The request authorizes opening **one** peer in the current project. Without a tool name, Claude Code pairs with Codex and every other tool pairs with Claude Code. `gemini` means Gemini CLI if installed, otherwise Antigravity (`agy`).
 
 Use the plan workflow for `plan`, `planificar` or a request in plain language to only plan or to wait for the user's approval before executing. A direct request to execute, including a request to plan and then execute without a pause, uses the execution workflow.
+
+### No task and no action
+
+When the user invokes DUO explicitly with no task and no action (a bare `/duo` or `$duo`, only a partner or mode name, or the generic message `Use the skill duo` that the Gemini CLI selector can send without arguments), show the examples below in the user's language, using `$duo` in Codex, then stop. In Gemini CLI, offer each example as a plain phrase such as "use DUO to test the connection" and do not promise that `/duo` exists there. Do this before any hcom command: open no session, send no message and write no file. This does not apply to a DUO/1 invitation or to the fixed collaborator prompt in **Connect**.
+
+```text
+/duo test                          check the connection
+/duo plan <task>                   reviewed plan, no file changes
+/duo quick <task>                  small change with a read-only review
+/duo standard <task>               independent pieces split between agents
+/duo deep <task>                   independent analysis for big decisions
+/duo status                        last verified state
+/duo resume                        continue a recorded writing run
+/duo codex standard <task>         choose the partner (codex, claude or gemini)
+```
 
 ## Connect
 

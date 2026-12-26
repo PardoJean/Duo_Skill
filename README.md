@@ -10,10 +10,32 @@ DUO gives your coding assistant a partner. You type one command in Claude Code o
    powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/PardoJean/Duo_Skill/main/install.ps1 | iex"
    ```
 
-2. **Open** a new Claude Code or Codex session in your project folder.
-3. **Test** it: type `/duo test` in Claude Code, or `$duo test` in Codex. DUO reports both session names, their shared folder and the partner's `ACEPTO` reply.
+2. **Open** a new Claude Code, Codex, Gemini CLI or Antigravity session in your project folder.
+3. **Test** it: type `/duo test` in Claude Code or Antigravity, `$duo test` in Codex, or ask Gemini CLI "use DUO to test the connection". DUO reports both session names, their shared folder and the partner's `ACEPTO` reply.
 
 You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in. The installer copies the skill for Claude Code, Codex and Gemini CLI (and Antigravity if present) and installs hcom 0.7.31 if it is missing. Running it again updates DUO and, if the skill changed, keeps a backup of the previous `SKILL.md`.
+
+## Commands
+
+| Action | What it does | Example |
+| --- | --- | --- |
+| `test` / `prueba` | Checks the connection with a partner | `/duo test` |
+| `plan` / `planificar` | Returns a reviewed plan without changing files | `/duo plan Add CSV export` |
+| `quick` / `rapido` / `rápido` | One small change with a read-only review, at most 1 correction round | `/duo quick Fix the typo in the export dialog` |
+| `standard` / `estandar` / `estándar` | Independent pieces with a known interface and checks, up to 2 correction rounds | `/duo standard Add CSV export with tests` |
+| `deep` / `profundo` | A new interface or a decision that needs independent analysis, up to 2 correction rounds | `/duo deep Design the plugin API` |
+| `status` / `estado` | Shows the last verified state | `/duo status` |
+| `resume` / `continuar` | Continues a recorded writing run | `/duo resume` |
+| `codex`, `claude`, `gemini` | Chooses the partner; name it first | `/duo codex standard Add CSV export` |
+
+Omit the depth to let DUO choose. `gemini` means Gemini CLI, or Antigravity if Gemini CLI is absent. By default Claude Code pairs with Codex, and the others pair with Claude Code. Typing `/duo` with no task or action shows examples and starts nothing.
+
+How to call it in each tool:
+
+- **Claude Code:** `/duo`. The command menu shows an argument hint.
+- **Codex:** `$duo` in place of `/duo`. The skill list shows a short description.
+- **Gemini CLI:** check that `/skills list` includes `duo`, then ask in plain words, for example "use DUO to test the connection". Type `/duo` only if your version lists it as a command.
+- **Antigravity:** `/duo`.
 
 ## Use DUO
 
@@ -38,8 +60,6 @@ $duo claude standard Add CSV export. Codex implements it; Claude writes tests in
 ```text
 $duo claude plan deep Evaluate CSV export. Codex checks requirements; Claude compares approaches and identifies edge cases.
 ```
-
-Choose the partner by naming it first: `codex`, `claude` or `gemini` (Gemini CLI, or Antigravity if Gemini CLI is absent). By default Claude Code pairs with Codex, and the others pair with Claude Code.
 
 ## Who does what
 
@@ -97,18 +117,10 @@ flowchart TD
 
 For a plan, both sessions work in read-only mode and the partner reviews the proposal before you decide whether to execute it. The [DUO protocol](SKILL.md) covers the internal messages, correction rounds, and blocked runs.
 
-| Mode | When to choose it | Correction rounds |
-| --- | --- | --- |
-| `quick` | One small change with a read-only review | At most 1 |
-| `standard` | Independent pieces with a known interface and checks | Up to 2 |
-| `deep` | A new interface or a decision that needs independent analysis | Up to 2 |
-
-Omit the depth to let DUO choose. Use `status` to inspect the last verified state and `resume` to continue a recorded writing run. The Spanish aliases `prueba`, `rapido`, `estandar`, `profundo`, `estado` and `continuar` also work.
-
 ## If something fails
 
 - The new window waits on a question (for example, whether you trust the folder): answer it there.
-- `/duo` is not recognized: open a new session after installing.
+- Your tool does not show DUO, or `/duo` or `$duo` is not recognized: restart the session after installing.
 - Nothing connects: run `hcom list` and `hcom status`.
 
 ## Local records and uninstall
