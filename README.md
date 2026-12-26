@@ -1,6 +1,29 @@
 # DUO
 
-DUO lets one Claude Code session and one Codex session collaborate in the same local project. One coordinates the work and the other takes an assignment or reviews a change. Both use the same skill. [hcom](https://github.com/aannoo/hcom) carries the messages between the two sessions.
+DUO gives your coding assistant a partner. You type one command in Claude Code or Codex; DUO opens a second assistant (Claude Code, Codex, Gemini CLI or Antigravity) in the same project, splits the work and cross-reviews it. Messages travel through [hcom](https://github.com/aannoo/hcom) by aannoo.
+
+## Install on Windows
+
+One command in PowerShell. No administrator rights needed.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/PardoJean/Duo_Skill/main/install.ps1 | iex"
+```
+
+You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in. The installer copies the skill for each one and installs hcom 0.7.31 if it is missing. Running it again updates DUO and keeps a backup of the previous `SKILL.md`.
+
+## Use DUO
+
+Open your assistant in your project as usual and type:
+
+```text
+/duo test
+/duo Implement add(a, b) in add.py and have your partner write test_add.py
+```
+
+In Codex write `$duo` instead of `/duo`. In Windows Terminal the partner opens as a split pane in the same tab, like Alt+Shift+D, so you watch both models side by side. Elsewhere it opens in its own window. Either way you can answer its permission questions. Switch panes with Alt+arrow keys and close one with Ctrl+Shift+W.
+
+Choose the partner by naming it first: `/duo codex ...`, `/duo claude ...` or `/duo gemini ...` (Gemini CLI, or Antigravity if Gemini CLI is absent). By default Claude Code pairs with Codex, and the others pair with Claude Code.
 
 ## How it works
 
@@ -48,30 +71,7 @@ sequenceDiagram
     end
 ```
 
-Either CLI can coordinate. A reviewer checks work done by the other agent. When both make changes, each reviews the other's work.
-
-## Install on Windows
-
-You need Python 3 and signed-in installations of Claude Code and Codex CLI. Run the following from the directory containing `install.py`.
-
-```powershell
-python install.py
-```
-
-The installer copies the skill to `~/.claude/skills/duo/SKILL.md` and `~/.agents/skills/duo/SKILL.md`. If a destination contains a different version, compare it with this version and save any customizations before moving it aside and rerunning the installer. Use the skill paths printed by the installer to confirm where it was installed.
-
-Install hcom separately if needed. With [uv](https://docs.astral.sh/uv/getting-started/installation/) available, run the following.
-
-```powershell
-uv tool install hcom
-hcom --version
-```
-
-Open two new terminals in the same empty test directory. Start `hcom claude` in one and `hcom codex` in the other. In one session, enter `/duo test` in Claude Code or `$duo test` in Codex. A successful test reports the two verified sessions, their shared directory and the acknowledgment. The test only exercises the handshake.
-
-If the skill does not appear, check both install paths and reopen the sessions. If the handshake fails, run `hcom list`, check both working directories and confirm that exactly one local peer is available. Review the installed command help if names or options differ.
-
-## Use DUO
+Either assistant can coordinate. A reviewer checks work done by the other agent. When both make changes, each reviews the other's work.
 
 | Mode | When to choose it |
 | --- | --- |
@@ -79,18 +79,20 @@ If the skill does not appear, check both install paths and reopen the sessions. 
 | `standard` | Independent pieces with a known interface and checks |
 | `deep` | A new interface or a decision that needs independent analysis |
 
-For a full example in the test directory, enter this in Codex. In Claude Code use `/duo` in place of `$duo`.
+Omit the mode to let DUO choose. Use `status` to inspect the last verified state and `resume` to continue an interrupted run. The Spanish aliases `prueba`, `rapido`, `estandar`, `profundo`, `estado` and `continuar` also work.
 
-```text
-$duo standard Implement add(a, b) in add.py and write independent tests in test_add.py.
-Give each session one file. Verify add(2, 3) == 5 and add(0, -1) == -1.
-Cross-review both files and report the actual test result.
-```
+## If something fails
 
-Omit the mode to let DUO choose. Use `status` to inspect the last verified state and `resume` to reconnect and continue an interrupted run. The original Spanish aliases `prueba`, `rapido`, `estandar`, `profundo`, `estado` and `continuar` also work.
+- The new window waits on a question (for example, whether you trust the folder): answer it there.
+- `/duo` is not recognized: open a new session after installing.
+- Nothing connects: run `hcom list` and `hcom status`.
 
-## Local records
+## Local records and uninstall
 
-DUO may write a progress record under `.duo/` during authorized writing runs. Keep that directory and hcom logs out of commits. hcom keeps its own local activity data, and the assistants still use their configured model providers. See the [security notes](docs/SECURITY.md) for what may be shared.
+DUO may write a progress record under `.duo/` during writing runs. Keep that directory out of commits. See the [security notes](docs/SECURITY.md).
 
-To uninstall DUO, remove its two installed `SKILL.md` files after saving any customizations. If hcom was installed solely for DUO with uv, remove it separately with `uv tool uninstall hcom`.
+To uninstall, delete the `skills/duo` folders under `.claude`, `.agents` and `.gemini/config` in your user profile. To remove hcom too, run `hcom hooks remove` and then delete `.local/bin/hcom.exe` (or `uv tool uninstall hcom` if you installed it with uv).
+
+## Credits
+
+Message transport: [hcom](https://github.com/aannoo/hcom) by aannoo, MIT license. See [third-party notices](THIRD_PARTY_NOTICES.md).

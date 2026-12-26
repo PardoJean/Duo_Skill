@@ -1,0 +1,34 @@
+# Run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\test_install.ps1
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot
+$sandbox = Join-Path ([IO.Path]::GetTempPath()) "duo-test-$([guid]::NewGuid().ToString('N'))"
+$install = { & (Join-Path $root 'install.ps1') -ProfileDir $sandbox -SkipHcom 6>$null }
+
+function Assert-That($condition, $message) { if (-not $condition) { throw "FAIL: $message" } }
+
+try {
+    $source = [IO.File]::ReadAllText((Join-Path $root 'SKILL.md'))
+    $claude = Join-Path $sandbox '.claude\skills\duo\SKILL.md'
+    $codex = Join-Path $sandbox '.agents\skills\duo\SKILL.md'
+    $agy = Join-Path $sandbox '.gemini\config\skills\duo\SKILL.md'
+
+    & $install
+    Assert-That ([IO.File]::ReadAllText($claude) -ceq $source) 'clean install for Claude'
+    Assert-That ([IO.File]::ReadAllText($codex) -ceq $source) 'clean install for Codex'
+    Assert-That (-not (Test-Path $agy)) 'no Antigravity copy without Antigravity'
+
+    & $install
+    Assert-That (-not (Get-ChildItem (Split-Path $claude) -Filter '*.bak-*')) 'repeat makes no backup'
+
+    [IO.File]::WriteAllText($codex, 'old version')
+    New-Item -ItemType Directory -Force (Join-Path $sandbox '.gemini\antigravity-cli') | Out-Null
+    & $install
+    Assert-That ([IO.File]::ReadAllText($codex) -ceq $source) 'update replaces the old version'
+    $backup = @(Get-ChildItem (Split-Path $codex) -Filter '*.bak-*')
+    Assert-That ($backup.Count -eq 1 -and [IO.File]::ReadAllText($backup[0].FullName) -eq 'old version') 'backup keeps the old version'
+    Assert-That (Test-Path $agy) 'Antigravity copy when present'
+
+    Write-Host 'OK: all installer checks passed'
+} finally {
+    if (Test-Path $sandbox) { Remove-Item -Recurse -Force $sandbox }
+}
