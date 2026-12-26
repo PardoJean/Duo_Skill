@@ -8,3 +8,4 @@
 - Only the coordinator writes a run record, and only during work that permits writes. Treat `.duo/` and hcom logs as private working files. Before committing, inspect the staged files and omit both.
 - A plan run permits project reads only. A peer's `APROBADO` records technical review. Only a later user instruction in the coordinating session can authorize execution of the plan in a new run.
 - File ownership is agreed through DUO messages. Use sequential edits when work overlaps, and preserve existing changes and source data.
+- If a writer stops responding, keep its paths reserved until the coordinator verifies that it stopped writing and checks the state of those files before reassigning them.

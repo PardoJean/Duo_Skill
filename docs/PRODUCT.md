@@ -14,6 +14,6 @@ Out of scope: more than two agents, background peers, relay between machines, mo
 - `/duo test` connects and reports both sessions without the user opening a terminal or running hcom.
 - With Codex CLI in a single identifiable Windows Terminal tab, `$duo claude test` opens Claude in that tab. An ambiguous or unavailable terminal blocks launch before a separate window can be opened as a fallback.
 - A plan proposes owners and checks, receives peer review, and leaves the project tree untouched. Execution starts in a new run only after the user authorizes it.
-- A two-file change passes the agreed tests, receives an independent review and reports the actual results.
+- In a two-file feature-and-tests run, both owners start before either delivers. Their changes stay within their assigned paths, pass the integrated tests and receive independent review. The coordinator reports each delivery and its verified results.
 - If the peer cannot start, the run reports why and performs no project work.
 - An interrupted run checks the existing evidence and assigns only unfinished work after reconnecting.

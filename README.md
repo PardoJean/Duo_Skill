@@ -19,31 +19,31 @@ You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in
 
 The session where you type coordinates. It reuses a compatible session already open in that project, or opens one for you.
 
-Copy an example and replace the text in brackets (these are illustrations):
+### Everyday tasks
 
-Plan with a review, in Claude Code:
+**Build a feature and its tests together.** Agree on the behavior first. Codex implements while Claude writes tests, then DUO runs the tests on the combined result.
 
 ```text
-/duo codex plan [your idea]
+$duo claude standard Add CSV export. Codex implements it; Claude writes tests in tests/. Check that commas and quotes survive a round trip.
 ```
 
-Claude writes the code and Codex tests it, in Claude Code:
+**Fix a bug from a reproducible case.** Claude investigates while Codex prepares a minimal test. Verify it fails on the original behavior and passes with the fix.
 
 ```text
-/duo codex standard build [your idea]. Claude writes the code; Codex writes and runs tests only in tests/. Done when [expected behavior] passes.
+/duo codex standard Fix CSV exports that drop quoted fields. Claude investigates the cause; Codex writes a regression test in tests/.
 ```
 
-Ask Codex to plan a feature and choose the roles for later implementation:
+**Evaluate an idea before building.** Both agents analyze it in parallel. Codex combines their findings into a reviewed plan for your decision.
 
 ```text
-$duo claude plan Add CSV export. When I approve, Codex implements it and Claude writes and runs the tests in tests/.
+$duo claude plan deep Evaluate CSV export. Codex checks requirements; Claude compares approaches and identifies edge cases.
 ```
 
 Choose the partner by naming it first: `codex`, `claude` or `gemini` (Gemini CLI, or Antigravity if Gemini CLI is absent). By default Claude Code pairs with Codex, and the others pair with Claude Code.
 
 ## Who does what
 
-- Set the roles in your task or let DUO suggest them. The peer usually reviews. It can take the tests when there is behavior to check, or implement a separate part when the interface is clear and files can be assigned to one owner each.
+- Set the roles in your task or let DUO choose. It uses `standard` for execution when both agents can start independently. Each editable file has one owner at a time.
 - A `plan` or `planificar` run shows the tasks, proposed owners, expected files and checks after review. Both sessions work in read-only mode. To execute the reviewed plan, tell the coordinating session to implement it. Direct execution requests can start immediately.
 - If the partner should only run existing tests, say "only run the existing tests, do not edit files".
 
@@ -81,9 +81,12 @@ sequenceDiagram
     C->>P: INVITAR with scope and mode
     P-->>C: ACEPTO
     C->>P: ASIGNAR with owned paths and acceptance check
+    opt The coordinator has independent work
+        C->>C: Start it while the collaborator works
+    end
     alt Work can be delivered
         P-->>C: ENTREGA with files and check results
-        C->>C: Review the collaborator's work
+        C->>C: Review the collaborator's work and check the combined result
         opt The coordinator also changed files
             C->>P: REVISAR
             P-->>C: APROBADO or CORREGIR
