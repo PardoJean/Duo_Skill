@@ -49,7 +49,7 @@ Choose the partner by naming it first: `codex`, `claude` or `gemini` (Gemini CLI
 
 ## What you will see
 
-From Codex CLI on Windows, DUO opens its partner beside Codex in the same Windows Terminal tab, like `Alt+Shift+D`. Keep a single Windows Terminal window with one identifiable tab in focus for automatic splitting. If DUO cannot identify the tab, it stops before launching a partner. Start Codex CLI from Windows Terminal to use this flow.
+From Codex CLI in Windows Terminal, DUO opens its partner beside Codex in the same tab. Keep a single Windows Terminal window with one tab in focus for automatic splitting. If DUO cannot identify that tab, it stops before launching a partner. From Codex outside Windows Terminal, DUO opens a dedicated Windows Terminal window for the partner.
 
 Other coordinators open a split pane in Windows Terminal or use their default terminal elsewhere. Switch panes with Alt+arrow keys and close a pane with Ctrl+Shift+W. Answer any permission or folder trust question in the partner's pane. The partner stays open after the run.
 

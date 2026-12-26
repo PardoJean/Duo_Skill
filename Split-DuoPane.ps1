@@ -2,13 +2,22 @@ param([string]$LaunchScript)
 
 $ErrorActionPreference = 'Stop'
 $session = [guid]::Empty
-if (-not [guid]::TryParse($env:WT_SESSION, [ref]$session) -or $session -eq [guid]::Empty) {
+$splitPane = -not [string]::IsNullOrEmpty($env:WT_SESSION)
+if ($splitPane -and (-not [guid]::TryParse($env:WT_SESSION, [ref]$session) -or $session -eq [guid]::Empty)) {
     throw 'Duo cannot locate the Codex pane. Start Codex CLI from a Windows Terminal tab.'
 }
 
 $terminal = Get-Command wt.exe -CommandType Application -ErrorAction Stop
 if ($LaunchScript -and -not (Test-Path -LiteralPath $LaunchScript -PathType Leaf)) {
     throw 'The hcom launch script is missing.'
+}
+
+if (-not $splitPane) {
+    if ($LaunchScript) {
+        & $terminal.Source -w new new-tab powershell.exe -NoProfile -ExecutionPolicy Bypass -File $LaunchScript
+        if ($LASTEXITCODE -ne 0) { throw "Windows Terminal could not open the peer window ($LASTEXITCODE)." }
+    }
+    return
 }
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes

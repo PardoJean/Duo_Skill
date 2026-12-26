@@ -33,8 +33,12 @@ try {
     $savedSession = $env:WT_SESSION
     try {
         $env:WT_SESSION = $null
+        if (Get-Command wt.exe -CommandType Application -ErrorAction SilentlyContinue) {
+            & $paneLauncher
+        }
+        $env:WT_SESSION = 'invalid'
         $failure = try { & $paneLauncher } catch { $_.Exception.Message }
-        Assert-That ($failure -like 'Duo cannot locate the Codex pane*') 'missing WT_SESSION blocks launch'
+        Assert-That ($failure -like 'Duo cannot locate the Codex pane*') 'invalid WT_SESSION blocks launch'
     } finally { $env:WT_SESSION = $savedSession }
 
     Write-Host 'OK: all installer checks passed'
