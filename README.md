@@ -55,66 +55,47 @@ Other coordinators open a split pane in Windows Terminal or use their default te
 
 ## How it works
 
+### Two sessions, one project
+
 ```mermaid
 flowchart LR
-    User["User gives a task to either session"]
-    Claude["Claude Code"]
-    Codex["Codex"]
-    Transport["Local hcom transport"]
-    Project["Shared project directory"]
-    User --> Claude
-    User --> Codex
-    Claude <-->|Directed DUO messages| Transport
-    Transport <-->|Directed DUO messages| Codex
-    Claude --- Project
-    Codex --- Project
+    Goal(["Your task"]) --> Duo
+    subgraph Duo["Shared project"]
+        direction LR
+        Lead["Coordinator"] <-->|Local hcom messages| Peer["Partner"]
+    end
+
+    classDef goal fill:#dbeafe,stroke:#60a5fa,color:#172554,stroke-width:1.5px
+    classDef lead fill:#ede9fe,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
+    classDef peer fill:#d1fae5,stroke:#10b981,color:#064e3b,stroke-width:1.5px
+    class Goal goal
+    class Lead lead
+    class Peer peer
+    style Duo fill:transparent,stroke:#94a3b8,stroke-width:1px
 ```
 
-Start the run from one session. It verifies the peer and waits for an acknowledgment. In a plan run, the coordinator drafts the plan and uses `REVISAR` to get feedback before presenting it. In an execution run, the assignments below name the files each agent may edit and the checks that will demonstrate success.
+The session where you start Duo coordinates. It verifies the partner and waits for an acknowledgment. Either Codex or Claude Code can take that role.
+
+### What working in parallel looks like
 
 ```mermaid
-sequenceDiagram
-    actor U as User
-    participant C as Coordinator
-    participant P as Collaborator
-    U->>C: Start DUO with a goal
-    C->>P: INVITAR with scope and mode
-    P-->>C: ACEPTO
-    C->>P: ASIGNAR with owned paths and acceptance check
-    opt The coordinator has independent work
-        C->>C: Start it while the collaborator works
-    end
-    alt Work can be delivered
-        P-->>C: ENTREGA with files and check results
-        C->>C: Review the collaborator's work and check the combined result
-        opt The coordinator also changed files
-            C->>P: REVISAR
-            P-->>C: APROBADO or CORREGIR
-        end
-        loop While a correction is needed and the mode allows
-            alt The collaborator owns the files
-                C->>P: ASIGNAR correction with evidence
-                P-->>C: ENTREGA
-                C->>C: Check again
-            else The coordinator owns the files
-                C->>C: Fix
-                C->>P: REVISAR
-                P-->>C: APROBADO or CORREGIR
-            end
-        end
-        alt Checks and reviews pass
-            C->>P: FIN
-            C-->>U: Report the verified result
-        else An acceptance criterion remains open
-            C-->>U: Report the unresolved criterion
-        end
-    else Work is blocked
-        P-->>C: BLOQUEO with the missing step
-        C-->>U: Report what is needed to continue
-    end
+flowchart TD
+    Goal(["Add CSV export"]) --> Agree["Agree on the CSV format and test cases"]
+    Agree --> Codex["Codex implements the exporter"]
+    Agree --> Claude["Claude writes tests for commas and quotes"]
+    Codex --> Verify["Run the tests and review the changes"]
+    Claude --> Verify
+    Verify --> Report(["Report results and open issues"])
+
+    classDef goal fill:#dbeafe,stroke:#60a5fa,color:#172554,stroke-width:1.5px
+    classDef lead fill:#ede9fe,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px
+    classDef peer fill:#d1fae5,stroke:#10b981,color:#064e3b,stroke-width:1.5px
+    class Goal,Report goal
+    class Codex lead
+    class Claude peer
 ```
 
-Either assistant can coordinate. A reviewer checks work done by the other agent. When both make changes, each reviews the other's work.
+For a plan, both sessions work in read-only mode and the partner reviews the proposal before you decide whether to execute it. The [DUO protocol](SKILL.md) covers the internal messages, correction rounds, and blocked runs.
 
 | Mode | When to choose it | Correction rounds |
 | --- | --- | --- |
