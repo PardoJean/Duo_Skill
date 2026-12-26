@@ -2,28 +2,55 @@
 
 DUO gives your coding assistant a partner. You type one command in Claude Code or Codex; DUO opens a second assistant (Claude Code, Codex, Gemini CLI or Antigravity) in the same project, splits the work and cross-reviews it. Messages travel through [hcom](https://github.com/aannoo/hcom) by aannoo.
 
-## Install on Windows
+## Start here
 
-One command in PowerShell. No administrator rights needed.
+1. **Install** (Windows). Run this in PowerShell, no administrator rights needed:
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/PardoJean/Duo_Skill/main/install.ps1 | iex"
-```
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/PardoJean/Duo_Skill/main/install.ps1 | iex"
+   ```
 
-You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in. The installer copies the skill for each one and installs hcom 0.7.31 if it is missing. Running it again updates DUO and keeps a backup of the previous `SKILL.md`.
+2. **Open** a new Claude Code or Codex session in your project folder.
+3. **Test** it: type `/duo test` in Claude Code, or `$duo test` in Codex. DUO reports both session names, their shared folder and the partner's `ACEPTO` reply.
+
+You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in. The installer copies the skill for Claude Code, Codex and Gemini CLI (and Antigravity if present) and installs hcom 0.7.31 if it is missing. Running it again updates DUO and, if the skill changed, keeps a backup of the previous `SKILL.md`.
 
 ## Use DUO
 
-Open your assistant in your project as usual and type:
+The session where you type coordinates. It reuses a compatible session already open in that project, or opens one for you.
+
+Copy an example and replace the text in brackets (these are illustrations):
+
+Plan with a review, in Claude Code:
 
 ```text
-/duo test
-/duo Implement add(a, b) in add.py and have your partner write test_add.py
+/duo codex plan [your idea]. Claude drafts the plan and Codex reviews it. Show me the result and wait for my approval before writing any project file.
 ```
 
-In Codex write `$duo` instead of `/duo`. In Windows Terminal the partner opens as a split pane in the same tab, like Alt+Shift+D, so you watch both models side by side. Elsewhere it opens in its own window. Either way you can answer its permission questions. Switch panes with Alt+arrow keys and close one with Ctrl+Shift+W.
+Claude writes the code and Codex tests it, in Claude Code:
 
-Choose the partner by naming it first: `/duo codex ...`, `/duo claude ...` or `/duo gemini ...` (Gemini CLI, or Antigravity if Gemini CLI is absent). By default Claude Code pairs with Codex, and the others pair with Claude Code.
+```text
+/duo codex standard build [your idea]. Claude writes the code; Codex writes and runs tests only in tests/. Done when [expected behavior] passes.
+```
+
+Codex writes the code and Claude tests it, in Codex:
+
+```text
+$duo claude standard build [your idea]. Codex writes the code; Claude writes and runs tests only in tests/. Done when [expected behavior] passes.
+```
+
+Choose the partner by naming it first: `codex`, `claude` or `gemini` (Gemini CLI, or Antigravity if Gemini CLI is absent). By default Claude Code pairs with Codex, and the others pair with Claude Code.
+
+## Who does what
+
+- No tool has a fixed role. You can set the roles in your task.
+- Each editable file has one owner at a time.
+- DUO does not pause for your approval on its own. If you want to approve a plan first, say so in the task.
+- If the partner should only run existing tests, say "only run the existing tests, do not edit files".
+
+## What you will see
+
+A new partner opens as a split pane in Windows Terminal (switch with Alt+arrow keys, close with Ctrl+Shift+W), or in its own window elsewhere. A reused session stays where it was. Answer any permission or folder trust question in that pane. At the end the coordinator reports the result, and the partner stays open.
 
 ## How it works
 
@@ -55,9 +82,21 @@ sequenceDiagram
     C->>P: ASIGNAR with owned paths and acceptance check
     alt Work can be delivered
         P-->>C: ENTREGA with files and check results
-        loop While corrections are needed and the mode allows
-            C->>P: ASIGNAR correction with review evidence
-            P-->>C: ENTREGA with updated evidence
+        C->>C: Review the collaborator's work
+        opt The coordinator also changed files
+            C->>P: REVISAR
+            P-->>C: APROBADO or CORREGIR
+        end
+        loop While a correction is needed and the mode allows
+            alt The collaborator owns the files
+                C->>P: ASIGNAR correction with evidence
+                P-->>C: ENTREGA
+                C->>C: Check again
+            else The coordinator owns the files
+                C->>C: Fix
+                C->>P: REVISAR
+                P-->>C: APROBADO or CORREGIR
+            end
         end
         alt Checks and reviews pass
             C->>P: FIN
@@ -73,11 +112,11 @@ sequenceDiagram
 
 Either assistant can coordinate. A reviewer checks work done by the other agent. When both make changes, each reviews the other's work.
 
-| Mode | When to choose it |
-| --- | --- |
-| `quick` | One small change with a read-only review |
-| `standard` | Independent pieces with a known interface and checks |
-| `deep` | A new interface or a decision that needs independent analysis |
+| Mode | When to choose it | Correction rounds |
+| --- | --- | --- |
+| `quick` | One small change with a read-only review | At most 1 |
+| `standard` | Independent pieces with a known interface and checks | Up to 2 |
+| `deep` | A new interface or a decision that needs independent analysis | Up to 2 |
 
 Omit the mode to let DUO choose. Use `status` to inspect the last verified state and `resume` to continue an interrupted run. The Spanish aliases `prueba`, `rapido`, `estandar`, `profundo`, `estado` and `continuar` also work.
 
