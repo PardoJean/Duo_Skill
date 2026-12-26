@@ -7,39 +7,48 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $hcomVersion = '0.7.31'
-$skillUrl = 'https://raw.githubusercontent.com/PardoJean/Duo_Skill/main/SKILL.md'
+$sourceUrl = 'https://raw.githubusercontent.com/PardoJean/Duo_Skill/main'
 
 # Local file when run from a clone, download when run through `irm | iex`.
-$local = if ($PSScriptRoot) { Join-Path $PSScriptRoot 'SKILL.md' }
-if ($local -and (Test-Path $local)) {
-    $source = [IO.File]::ReadAllText($local)
-} else {
+$localSource = if ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'SKILL.md'))) {
+    $PSScriptRoot
+}
+function Read-DuoSource([string]$fileName) {
+    if ($localSource) {
+        return [IO.File]::ReadAllText((Join-Path $localSource $fileName))
+    }
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $temp = [IO.Path]::GetTempFileName()
     try {
-        Invoke-WebRequest -UseBasicParsing -Uri $skillUrl -OutFile $temp
-        $source = [IO.File]::ReadAllText($temp)
+        Invoke-WebRequest -UseBasicParsing -Uri "$sourceUrl/$fileName" -OutFile $temp
+        return [IO.File]::ReadAllText($temp)
     } finally { Remove-Item -Force $temp }
 }
+$source = Read-DuoSource 'SKILL.md'
 if (-not $source.StartsWith('---') -or $source -notmatch 'name: duo') { throw 'The downloaded file is not the DUO skill.' }
+$paneLauncher = Read-DuoSource 'Split-DuoPane.ps1'
 
 $folders = @('.claude', '.agents')
 if (Test-Path (Join-Path $ProfileDir '.gemini\antigravity-cli')) { $folders += '.gemini\config' }
 
 foreach ($folder in $folders) {
-    $target = Join-Path $ProfileDir "$folder\skills\duo\SKILL.md"
-    if (Test-Path $target) {
-        if ([IO.File]::ReadAllText($target).Replace("`r", '') -eq $source.Replace("`r", '')) {
-            Write-Host "Up to date: $target"
-            continue
+    $files = @{ 'SKILL.md' = $source }
+    if ($folder -eq '.agents') { $files['Split-DuoPane.ps1'] = $paneLauncher }
+    foreach ($file in $files.GetEnumerator()) {
+        $target = Join-Path $ProfileDir "$folder\skills\duo\$($file.Key)"
+        if (Test-Path -LiteralPath $target) {
+            if ([IO.File]::ReadAllText($target).Replace("`r", '') -ceq $file.Value.Replace("`r", '')) {
+                Write-Host "Up to date: $target"
+                continue
+            }
+            $backup = "$target.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
+            Copy-Item -LiteralPath $target -Destination $backup
+            Write-Host "Previous version saved: $backup"
         }
-        $backup = "$target.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
-        Copy-Item -LiteralPath $target -Destination $backup
-        Write-Host "Previous version saved: $backup"
+        New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+        [IO.File]::WriteAllText($target, $file.Value, [Text.UTF8Encoding]::new($false))
+        Write-Host "Installed: $target"
     }
-    New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
-    [IO.File]::WriteAllText($target, $source, (New-Object Text.UTF8Encoding $false))
-    Write-Host "Installed: $target"
 }
 
 if ($SkipHcom) { return }

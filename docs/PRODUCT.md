@@ -4,7 +4,7 @@ DUO is for people who use Claude Code, Codex, Gemini CLI or Antigravity and want
 
 A user types one command in an open session. That session coordinates: it opens at most one peer (or reuses a living one in the same directory), chooses a mode, defines when the work is done and assigns each editable file to one agent at a time. The coordinator reports the verified outcome or the specific blocker.
 
-The peer is visible, as a split pane in Windows Terminal or else in its own window, with its normal permissions. hcom handles transport.
+The peer is visible and keeps its normal permissions. With Codex CLI on Windows, DUO splits the identifiable Windows Terminal tab or reports why it cannot launch there. Other coordinators use their existing terminal behavior. hcom handles transport.
 
 Out of scope: more than two agents, background peers, relay between machines, model settings. Installation targets Windows.
 
@@ -12,6 +12,8 @@ Out of scope: more than two agents, background peers, relay between machines, mo
 
 - One command installs or updates DUO.
 - `/duo test` connects and reports both sessions without the user opening a terminal or running hcom.
+- With Codex CLI in a single identifiable Windows Terminal tab, `$duo claude test` opens Claude in that tab. An ambiguous or unavailable terminal blocks launch before a separate window can be opened as a fallback.
+- A plan proposes owners and checks, receives peer review, and leaves the project tree untouched. Execution starts in a new run only after the user authorizes it.
 - A two-file change passes the agreed tests, receives an independent review and reports the actual results.
 - If the peer cannot start, the run reports why and performs no project work.
 - An interrupted run checks the existing evidence and assigns only unfinished work after reconnecting.

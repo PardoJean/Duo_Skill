@@ -24,7 +24,7 @@ Copy an example and replace the text in brackets (these are illustrations):
 Plan with a review, in Claude Code:
 
 ```text
-/duo codex plan [your idea]. Claude drafts the plan and Codex reviews it. Show me the result and wait for my approval before writing any project file.
+/duo codex plan [your idea]
 ```
 
 Claude writes the code and Codex tests it, in Claude Code:
@@ -33,24 +33,25 @@ Claude writes the code and Codex tests it, in Claude Code:
 /duo codex standard build [your idea]. Claude writes the code; Codex writes and runs tests only in tests/. Done when [expected behavior] passes.
 ```
 
-Codex writes the code and Claude tests it, in Codex:
+Ask Codex to plan a feature and choose the roles for later implementation:
 
 ```text
-$duo claude standard build [your idea]. Codex writes the code; Claude writes and runs tests only in tests/. Done when [expected behavior] passes.
+$duo claude plan Add CSV export. When I approve, Codex implements it and Claude writes and runs the tests in tests/.
 ```
 
 Choose the partner by naming it first: `codex`, `claude` or `gemini` (Gemini CLI, or Antigravity if Gemini CLI is absent). By default Claude Code pairs with Codex, and the others pair with Claude Code.
 
 ## Who does what
 
-- No tool has a fixed role. You can set the roles in your task.
-- Each editable file has one owner at a time.
-- DUO does not pause for your approval on its own. If you want to approve a plan first, say so in the task.
+- Set the roles in your task or let DUO suggest them. The peer usually reviews. It can take the tests when there is behavior to check, or implement a separate part when the interface is clear and files can be assigned to one owner each.
+- A `plan` or `planificar` run shows the tasks, proposed owners, expected files and checks after review. Both sessions work in read-only mode. To execute the reviewed plan, tell the coordinating session to implement it. Direct execution requests can start immediately.
 - If the partner should only run existing tests, say "only run the existing tests, do not edit files".
 
 ## What you will see
 
-A new partner opens as a split pane in Windows Terminal (switch with Alt+arrow keys, close with Ctrl+Shift+W), or in its own window elsewhere. A reused session stays where it was. Answer any permission or folder trust question in that pane. At the end the coordinator reports the result, and the partner stays open.
+From Codex CLI on Windows, DUO opens its partner beside Codex in the same Windows Terminal tab, like `Alt+Shift+D`. Keep a single Windows Terminal window with one identifiable tab in focus for automatic splitting. If DUO cannot identify the tab, it stops before launching a partner. Start Codex CLI from Windows Terminal to use this flow.
+
+Other coordinators open a split pane in Windows Terminal or use their default terminal elsewhere. Switch panes with Alt+arrow keys and close a pane with Ctrl+Shift+W. Answer any permission or folder trust question in the partner's pane. The partner stays open after the run.
 
 ## How it works
 
@@ -69,7 +70,7 @@ flowchart LR
     Codex --- Project
 ```
 
-Start the run from one session. It verifies the peer and waits for an acknowledgment before assigning work. Assignments name the files each agent may edit and the checks that will demonstrate success.
+Start the run from one session. It verifies the peer and waits for an acknowledgment. In a plan run, the coordinator drafts the plan and uses `REVISAR` to get feedback before presenting it. In an execution run, the assignments below name the files each agent may edit and the checks that will demonstrate success.
 
 ```mermaid
 sequenceDiagram
@@ -118,7 +119,7 @@ Either assistant can coordinate. A reviewer checks work done by the other agent.
 | `standard` | Independent pieces with a known interface and checks | Up to 2 |
 | `deep` | A new interface or a decision that needs independent analysis | Up to 2 |
 
-Omit the mode to let DUO choose. Use `status` to inspect the last verified state and `resume` to continue an interrupted run. The Spanish aliases `prueba`, `rapido`, `estandar`, `profundo`, `estado` and `continuar` also work.
+Omit the depth to let DUO choose. Use `status` to inspect the last verified state and `resume` to continue a recorded writing run. The Spanish aliases `prueba`, `rapido`, `estandar`, `profundo`, `estado` and `continuar` also work.
 
 ## If something fails
 

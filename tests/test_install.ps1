@@ -10,11 +10,13 @@ try {
     $source = [IO.File]::ReadAllText((Join-Path $root 'SKILL.md'))
     $claude = Join-Path $sandbox '.claude\skills\duo\SKILL.md'
     $codex = Join-Path $sandbox '.agents\skills\duo\SKILL.md'
+    $paneLauncher = Join-Path (Split-Path $codex) 'Split-DuoPane.ps1'
     $agy = Join-Path $sandbox '.gemini\config\skills\duo\SKILL.md'
 
     & $install
     Assert-That ([IO.File]::ReadAllText($claude) -ceq $source) 'clean install for Claude'
     Assert-That ([IO.File]::ReadAllText($codex) -ceq $source) 'clean install for Codex'
+    Assert-That ([IO.File]::ReadAllText($paneLauncher) -ceq [IO.File]::ReadAllText((Join-Path $root 'Split-DuoPane.ps1'))) 'pane launcher installed with Codex skill'
     Assert-That (-not (Test-Path $agy)) 'no Antigravity copy without Antigravity'
 
     & $install
@@ -27,6 +29,13 @@ try {
     $backup = @(Get-ChildItem (Split-Path $codex) -Filter '*.bak-*')
     Assert-That ($backup.Count -eq 1 -and [IO.File]::ReadAllText($backup[0].FullName) -eq 'old version') 'backup keeps the old version'
     Assert-That (Test-Path $agy) 'Antigravity copy when present'
+
+    $savedSession = $env:WT_SESSION
+    try {
+        $env:WT_SESSION = $null
+        $failure = try { & $paneLauncher } catch { $_.Exception.Message }
+        Assert-That ($failure -like 'Duo cannot locate the Codex pane*') 'missing WT_SESSION blocks launch'
+    } finally { $env:WT_SESSION = $savedSession }
 
     Write-Host 'OK: all installer checks passed'
 } finally {
