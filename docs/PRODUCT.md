@@ -6,7 +6,9 @@ A user types one command in an open session. That session coordinates: it opens 
 
 The peer is visible and keeps its normal permissions. With Codex on Windows, DUO splits the identifiable Windows Terminal tab or opens a dedicated Windows Terminal window when Codex is running outside it. Other coordinators use their existing terminal behavior. hcom handles transport.
 
-Out of scope: more than two agents, background peers, relay between machines, model settings. Installation targets Windows.
+`audit` reviews existing changes with a one-shot read-only Codex auditor and no peer. In `coop`, the user can also choose the models of the Codex peer and of that auditor.
+
+Out of scope: more than two agents, background peers, relay between machines, model settings outside `coop` and `audit`. Installation targets Windows.
 
 ## Acceptance checks
 
@@ -17,5 +19,9 @@ Out of scope: more than two agents, background peers, relay between machines, mo
 - From Codex outside Windows Terminal, `$duo claude test` opens Claude in a dedicated Windows Terminal window.
 - A plan proposes owners and checks, receives peer review, and leaves the project tree untouched. Execution starts in a new run only after the user authorizes it.
 - In a two-file feature-and-tests run, both owners start before either delivers. Their changes stay within their assigned paths, pass the integrated tests and receive independent review. The coordinator reports each delivery and its verified results.
+- `/duo coop` uses the default models without asking; `elegir`, `build=` and `audit=` change them. An unavailable model produces a question, not a substitute.
+- In a `coop` run both agents build before either delivers, the audit reads the combined result without writing, and blocking findings go back to the owner of each file, for at most two rounds.
+- `/duo audit` reviews staged, unstaged and new files, opens no peer and edits nothing.
+- A `coop` run whose audit fails is reported as not audited.
 - If the peer cannot start, the run reports why and performs no project work.
 - An interrupted run checks the existing evidence and assigns only unfinished work after reconnecting.

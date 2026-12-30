@@ -13,7 +13,7 @@ DUO gives your coding assistant a partner. You type one command in Claude Code o
 2. **Open** a new Claude Code, Codex, Gemini CLI or Antigravity session in your project folder.
 3. **Test** it: type `/duo test` in Claude Code or Antigravity, `$duo test` in Codex, or ask Gemini CLI "use DUO to test the connection". DUO reports both session names, their shared folder and the partner's `ACEPTO` reply.
 
-You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in. The installer copies the skill for Claude Code, Codex and Gemini CLI (and Antigravity if present) and installs hcom 0.7.31 if it is missing. Running it again updates DUO and, if the skill changed, keeps a backup of the previous `SKILL.md`.
+You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in (`audit` needs only `codex`). The installer copies the skill for Claude Code, Codex and Gemini CLI (and Antigravity if present) and installs hcom 0.7.31 if it is missing. Running it again updates DUO and, if the skill changed, keeps a backup of the previous `SKILL.md`.
 
 ## Commands
 
@@ -24,6 +24,8 @@ You need at least two of `claude`, `codex`, `gemini` or `agy`, already signed in
 | `quick` / `rapido` / `rápido` | One small change with a read-only review, at most 1 correction round | `/duo quick Fix the typo in the export dialog` |
 | `standard` / `estandar` / `estándar` | Independent pieces with a known interface and checks, up to 2 correction rounds | `/duo standard Add CSV export with tests` |
 | `deep` / `profundo` | A new interface or a decision that needs independent analysis, up to 2 correction rounds | `/duo deep Design the plugin API` |
+| `audit` / `auditar` | A read-only Codex run reviews your changes; no partner and no edits | `/duo audit` |
+| `coop` / `cooperar` | Both agents build in parallel, Codex audits the result and both correct it, at most 2 rounds | `/duo coop Add CSV export` |
 | `status` / `estado` | Shows the last verified state | `/duo status` |
 | `resume` / `continuar` | Continues a recorded writing run | `/duo resume` |
 | `codex`, `claude`, `gemini` | Chooses the partner; name it first | `/duo codex standard Add CSV export` |
@@ -60,6 +62,30 @@ $duo claude standard Add CSV export. Codex implements it; Claude writes tests in
 ```text
 $duo claude plan deep Evaluate CSV export. Codex checks requirements; Claude compares approaches and identifies edge cases.
 ```
+
+### Audit only
+
+`audit` needs no partner. Codex reviews your uncommitted changes, or what you name, and you get the findings checked against the code. Nothing is edited unless you ask.
+
+```text
+/duo audit
+/duo audit the last commit
+/duo audit audit=gpt-6.3-astra:high
+```
+
+It uses the same default auditor as `coop`.
+
+### Cooperate and audit
+
+In Claude Code, `coop` plans first, splits the work with a Codex partner and sends the combined result to a separate read-only Codex audit. Findings go back to both agents. Plan mode and `/model opusplan` work well with it: approving the plan starts the build.
+
+```text
+/duo coop Add CSV export                        default models, no questions
+/duo coop elegir Add CSV export                 choose the models first
+/duo coop audit=gpt-6.2-astra:xhigh Add CSV export
+```
+
+By default the Codex partner runs `gpt-6.2-sol` at `high` and the auditor runs `gpt-6.3-astra` at `medium`. Change them with `build=<model>[:<effort>]` and `audit=<model>[:<effort>]`. Your own session keeps its model. The auditor needs Codex CLI.
 
 ## Who does what
 
